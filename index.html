@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ARCA — THE LAST HUMAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --red:#c52b35;
+ --red2:#ff4d59;
+ --bg:#08090b;
+ --panel:#111317;
+ --muted:#85878d;
+ --line:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+ background:var(--bg);
+ color:#eee;
+ font-family:'Noto Sans KR',sans-serif;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:50;
+ pointer-events:none;
+ opacity:.1;
+ background:repeating-linear-gradient(
+  0deg,transparent 0px,transparent 3px,
+  rgba(255,255,255,.04) 4px
+ );
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.wrap{
+ max-width:760px;
+ margin:auto;
+ min-height:100vh;
+ background:#0a0b0e;
+ overflow:hidden;
+ position:relative;
+ opacity:1;
+ visibility:visible;
+ transition:opacity .7s ease,visibility .7s ease;
+}
+body.is-loading{overflow:hidden}
+body.is-loading .wrap{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+
+/* INTRO & LOADING BAR */
+#transition{
+ position:fixed;
+ inset:0;
+ background:#050506;
+ z-index:9999;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:24px;
+ overflow:hidden;
+ transition:opacity .55s cubic-bezier(.7,0,.2,1),visibility .55s cubic-bezier(.7,0,.2,1);
+}
+#transition.done{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+.loader-noise{
+ position:absolute;
+ inset:-20%;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.05) 2px 4px),
+  repeating-linear-gradient(90deg,rgba(197,43,53,.06) 0 1px,transparent 1px 6px),
+  radial-gradient(circle at 50% 45%,rgba(197,43,53,.14),transparent 60%);
+ opacity:.85;
+ animation:loaderNoiseShift .35s steps(2,end) infinite;
+ pointer-events:none;
+}
+.loader-scan{
+ position:absolute;
+ left:0;
+ right:0;
+ height:70px;
+ background:linear-gradient(to bottom,transparent,rgba(255,77,89,.12),transparent);
+ animation:loaderScan 2.2s linear infinite;
+ pointer-events:none;
+}
+@keyframes loaderNoiseShift{
+ 0%{transform:translate(0,0)}
+ 25%{transform:translate(-2%,1%)}
+ 50%{transform:translate(2%,-1%)}
+ 75%{transform:translate(-1%,-2%)}
+ 100%{transform:translate(1%,2%)}
+}
+@keyframes loaderScan{
+ 0%{top:-80px}
+ 100%{top:110%}
+}
+.loader-box{
+ position:relative;
+ z-index:2;
+ width:min(420px,100%);
+ padding:26px 22px;
+ background:rgba(12,13,17,.92);
+ border:1px solid rgba(197,43,53,.45);
+ border-radius:6px;
+ box-shadow:0 0 40px rgba(0,0,0,.75);
+}
+.loader-kicker{font:10px 'Share Tech Mono';letter-spacing:3px;color:#e45a62;margin-bottom:10px}
+.loader-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:6px}
+.loader-sub{font:10px 'Share Tech Mono';letter-spacing:1.5px;color:#8f9198;margin-bottom:18px;min-height:14px}
+.loader-meta{display:flex;justify-content:space-between;align-items:baseline;font:10px 'Share Tech Mono';color:#d95a62;margin-bottom:8px}
+.loader-percent{font:700 13px Orbitron;color:#fff}
+.loader-track{position:relative;width:100%;height:8px;background:#17191f;border:1px solid rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+.loader-bar{width:0%;height:100%;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 0 14px rgba(255,77,89,.65);transition:width .16s ease-out}
+.loader-glitch-line{position:absolute;top:0;bottom:0;width:28px;background:rgba(255,255,255,.35);filter:blur(2px);transform:translateX(-100%);animation:barGlitch 1.2s infinite}
+@keyframes barGlitch{0%{transform:translateX(-120px)}100%{transform:translateX(460px)}}
+.loader-audio-row{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.loader-sound-btn{
+ width:100%;
+ padding:10px 14px;
+ background:rgba(197,43,53,.14);
+ border:1px solid rgba(255,77,89,.55);
+ border-radius:4px;
+ color:#fff;
+ font:10px 'Share Tech Mono';
+ letter-spacing:2px;
+ cursor:pointer;
+ transition:background .25s,border-color .25s,box-shadow .25s;
+}
+.loader-sound-btn:hover{background:rgba(197,43,53,.3);border-color:var(--red2);box-shadow:0 0 16px rgba(255,77,89,.25)}
+.loader-sound-btn.active{background:rgba(197,43,53,.32);border-color:var(--red2);color:#ffd7da}
+
+/* HEADER */
+header{
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ padding:23px 24px;
+ z-index:10;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+.logo{font:900 18px Orbitron;letter-spacing:4px}
+.logo span{color:var(--red)}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.header-status{font:9px 'Share Tech Mono';color:#e45a62;letter-spacing:1px;white-space:nowrap}
+.status-light{display:inline-block;width:6px;height:6px;background:#e34c55;border-radius:50%;margin-right:6px;box-shadow:0 0 10px #e34c55;animation:blink 1.4s infinite}
+.hdr-btn{
+ background:rgba(12,13,16,.75);
+ border:1px solid rgba(255,255,255,.22);
+ border-radius:4px;
+ color:#cfcfd4;
+ font:9px 'Share Tech Mono';
+ letter-spacing:1px;
+ padding:5px 8px;
+ cursor:pointer;
+ transition:border-color .25s,color .25s,background .25s;
+ white-space:nowrap;
+}
+.hdr-btn:hover{border-color:var(--red);color:#fff;background:rgba(197,43,53,.18)}
+.hdr-btn.audio-on{border-color:var(--red2);color:#ffb5ba;background:rgba(197,43,53,.22);box-shadow:0 0 10px rgba(197,43,53,.25)}
+@keyframes blink{50%{opacity:.2}}
+
+/* HERO */
+.hero{
+ height:620px;
+ position:relative;
+ display:flex;
+ align-items:flex-end;
+ padding:35px 25px 48px;
+ background:
+ linear-gradient(to top,#0a0b0e 1%,rgba(5,6,8,.4) 60%,rgba(0,0,0,.3)),
+ linear-gradient(90deg,rgba(0,0,0,.6),transparent),
+ url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=1400') center/cover;
+}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,transparent 75%,rgba(0,0,0,.35));pointer-events:none}
+.hero-content{position:relative;z-index:2}
+.hero-tag{font:10px 'Share Tech Mono';letter-spacing:4px;color:#ed555e;margin-bottom:19px}
+.hero h1{font:900 clamp(42px,10vw,72px)/1.05 Orbitron;letter-spacing:-3px;text-shadow:0 8px 30px #000}
+.hero h1 span{color:var(--red)}
+.hero-sub{margin-top:20px;color:#c1c1c1;font-size:11px;line-height:2.1;letter-spacing:2px}
+.hero-warning{
+ display:inline-flex;align-items:center;gap:10px;
+ border:1px solid rgba(224,59,69,.7);border-radius:4px;
+ padding:10px 13px;margin-top:28px;
+ color:#f0646b;font:10px 'Share Tech Mono';letter-spacing:2px;
+ background:rgba(100,0,10,.12);
+}
+.warning-icon{animation:blink 1s infinite}
+
+/* NAV */
+nav{
+ position:sticky;top:0;z-index:30;
+ display:flex;justify-content:center;gap:clamp(20px,7vw,48px);
+ padding:17px 10px;
+ background:rgba(12,13,16,.94);
+ border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+ backdrop-filter:blur(15px);
+}
+nav a{font:10px 'Share Tech Mono';color:#92949a;letter-spacing:1px;transition:color .3s}
+nav a:hover{color:var(--red2)}
+
+/* COMMON */
+section{padding:58px 24px}
+.section-label{font:10px 'Share Tech Mono';letter-spacing:3px;color:var(--red2);margin-bottom:16px}
+.section-title{font-size:25px;font-weight:700;letter-spacing:-1px;display:inline-block;position:relative;margin-bottom:15px}
+.section-title:after{content:"";display:block;width:35px;height:2px;background:var(--red);margin-top:13px;box-shadow:0 0 12px var(--red)}
+.section-desc{font-size:10px;color:#777;line-height:1.9;letter-spacing:1px}
+.red{color:var(--red2);font-weight:700}
+.white{color:white;font-weight:700}
+.mono{font-family:'Share Tech Mono';letter-spacing:1px}
+.divider{height:1px;background:var(--line);margin:30px 0}
+
+/* PROLOGUE */
+.prologue{background:radial-gradient(ellipse at 100% 0%,rgba(120,15,25,.12),transparent 45%)}
+.prologue-text{margin-top:29px;font-size:12px;line-height:2.45;color:#b8b9bc;word-break:keep-all}
+.prologue-text p{margin-bottom:17px}
+.quote{position:relative;margin:33px 0;padding:25px 20px;background:linear-gradient(110deg,#171317,#111215);border-left:2px solid var(--red);border-radius:4px;font-size:15px;line-height:2;color:white}
+.quote:after{content:"";position:absolute;right:15px;top:12px;width:30px;height:30px;border-top:1px solid #66252a;border-right:1px solid #66252a}
+.quote small{display:block;margin-top:12px;color:#9a6468;font:9px 'Share Tech Mono';letter-spacing:2px}
+
+/* TIMELINE */
+.timeline{margin:32px 0 0 5px;border-left:1px solid #393a3e;padding-left:23px}
+.event{position:relative;margin-bottom:29px}
+.event:before{content:"";position:absolute;left:-28px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+.event-time{font:10px 'Share Tech Mono';color:#d95a62;margin-bottom:8px}
+.event h3{font-size:13px;margin-bottom:8px}
+.event p{font-size:11px;color:#8e9095;line-height:1.9}
+
+/* WORLD */
+.world{background:#0e0f12}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.info-card{position:relative;min-height:130px;padding:18px 15px;background:linear-gradient(135deg,#17191d,#111216);border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:transform .3s,border-color .3s}
+.info-card:hover{border-color:rgba(197,43,53,.6);transform:translateY(-3px)}
+.info-card:after{content:"";position:absolute;right:-20px;bottom:-30px;width:80px;height:80px;border:1px solid rgba(197,43,53,.12);transform:rotate(45deg)}
+.info-num{font:10px Orbitron;color:var(--red);margin-bottom:14px}
+.info-card h3{font-size:13px;margin-bottom:8px}
+.info-card p{font-size:10px;color:#8d8e93;line-height:1.8}
+
+/* CHARACTER */
+.characters{background:radial-gradient(ellipse at 0% 100%,rgba(115,17,26,.12),transparent 45%)}
+.character-list{display:flex;flex-direction:column;gap:25px;margin-top:32px}
+.character{background:#111317;border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.character:hover{border-color:rgba(197,43,53,.6);box-shadow:0 15px 40px rgba(0,0,0,.3)}
+
+.character-gallery{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;background:#08090b}
+.photo{position:relative;height:290px;overflow:hidden;background:#191a1e;border-radius:4px;isolation:isolate}
+.photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 20%;filter:brightness(.88) saturate(.9)}
+.photo .glitch-layer{position:absolute;inset:0;z-index:2;background-image:var(--photo);background-size:cover;background-position:center 20%;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.photo.glitching img{animation:glitchBase .38s steps(2,end) 1}
+.photo.glitching .glitch-red{opacity:.65;animation:glitchRed .38s steps(2,end) 1}
+.photo.glitching .glitch-cyan{opacity:.55;animation:glitchCyan .38s steps(2,end) 1}
+.photo.glitching:after{opacity:.7;animation:noiseFlash .38s steps(2,end) 1}
+.photo:after{content:"";position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0px,rgba(255,255,255,.35) 1px,transparent 2px,transparent 4px)}
+@keyframes glitchBase{0%{transform:translate(0)}20%{transform:translate(-4px,1px) skewX(-2deg);filter:brightness(1.35)}45%{transform:translate(4px,-1px);clip-path:inset(20% 0 60% 0)}70%{transform:translate(-2px,0);clip-path:inset(65% 0 10% 0)}100%{transform:translate(0);clip-path:inset(0)}}
+@keyframes glitchRed{0%{transform:translate(0);clip-path:inset(0)}25%{transform:translate(-6px,0);clip-path:inset(15% 0 65% 0)}55%{transform:translate(5px,0);clip-path:inset(55% 0 25% 0)}100%{transform:translate(0);clip-path:inset(0)}}
+@keyframes glitchCyan{0%{transform:translate(0);clip-path:inset(0)}25%{transform:translate(6px,0);clip-path:inset(45% 0 30% 0)}55%{transform:translate(-5px,0);clip-path:inset(10% 0 70% 0)}100%{transform:translate(0);clip-path:inset(0)}}
+@keyframes noiseFlash{0%{opacity:0}25%{opacity:.75}50%{opacity:.25}75%{opacity:.85}100%{opacity:0}}
+.photo .photo-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.65),transparent 40%)}
+.photo span{position:absolute;bottom:11px;left:11px;z-index:5;font:9px 'Share Tech Mono';letter-spacing:1px;color:#fff;text-shadow:0 0 8px #000}
+
+.char-content{padding:20px}
+.char-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.char-name h3{font-size:24px;letter-spacing:2px}
+.char-name span{display:block;margin-top:6px;color:#d95b64;font:9px 'Share Tech Mono';letter-spacing:1px}
+.char-code{font:9px 'Share Tech Mono';color:#8e9096;white-space:nowrap;border:1px solid rgba(255,255,255,.12);padding:4px 7px;border-radius:3px;background:rgba(255,255,255,.02)}
+.char-summary{font-size:11px;color:#b4b6bc;line-height:2.05;word-break:keep-all}
+.char-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.char-tag{font:9px 'Share Tech Mono';color:#c9ccd3;background:#181a20;border:1px solid rgba(255,255,255,.09);padding:4px 8px;border-radius:3px;letter-spacing:.5px}
+.ability{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:8px 11px;border:1px solid rgba(197,43,53,.45);border-radius:4px;color:#ed737a;background:rgba(130,20,30,.08);font-size:10px}
+.ability:before{content:"◆";font-size:8px;color:var(--red)}
+.detail{display:none;border-top:1px solid var(--line);margin-top:20px;padding-top:2px}
+.detail.show{display:block}
+.detail h4{color:#e25b64;font:10px 'Share Tech Mono';letter-spacing:2px;margin:20px 0 8px}
+.detail p{font-size:11px;color:#a9abb0;line-height:2.15;word-break:keep-all}
+.more{display:block;width:100%;margin-top:20px;padding:14px;background:transparent;border:1px solid #393a3f;border-radius:4px;color:#aaa;font:10px 'Share Tech Mono';letter-spacing:2px;cursor:pointer;transition:.3s}
+.more:hover{background:rgba(197,43,53,.1);border-color:var(--red);color:white}
+
+/* ENDING */
+.ending{text-align:center;padding:90px 20px 75px;background:radial-gradient(ellipse at center,rgba(115,15,25,.18),transparent 60%),#0a0b0e}
+.ending-tag{font:10px 'Share Tech Mono';color:#d95a62;letter-spacing:3px}
+.ending-logo{font:900 clamp(35px,9vw,55px) Orbitron;letter-spacing:7px;color:var(--red);margin:25px 0;text-shadow:0 0 30px rgba(197,43,53,.25)}
+.ending h2{font-size:17px;line-height:2}
+.ending p{margin-top:20px;color:#898b90;font-size:11px;line-height:2.2}
+.ending-line{width:50px;height:1px;background:var(--red);margin:30px auto}
+footer{text-align:center;padding:22px 10px;border-top:1px solid var(--line);font:9px 'Share Tech Mono';color:#555;letter-spacing:2px}
+
+.top-button{position:fixed;right:17px;bottom:18px;z-index:40;width:39px;height:39px;border:1px solid rgba(197,43,53,.6);border-radius:6px;background:rgba(12,13,16,.9);color:#e45b63;font:15px Orbitron;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
+.top-button.visible{opacity:1;pointer-events:auto}
+
+@media(max-width:480px){
+ header{padding:16px 16px}
+ .hero{height:560px;padding:30px 19px 42px}
+ section{padding:48px 17px}
+ .photo{height:235px}
+ .character-gallery{gap:4px;padding:5px}
+ .char-content{padding:16px}
+ .char-name h3{font-size:22px}
+ nav{gap:22px}
+ .header-status{display:none}
+ .hdr-btn{padding:5px 7px;font-size:8px}
+}
+</style>
+</head>
+
+<body>
+<script>document.body.classList.add('is-loading');</script>
+
+<div id="transition" aria-live="polite">
+ <div class="loader-noise"></div>
+ <div class="loader-scan"></div>
+ <div class="loader-box">
+  <div class="loader-kicker">PROJECT ARCA // LINK ESTABLISHING</div>
+  <div class="loader-title">로딩중...</div>
+  <div class="loader-sub" id="loaderStatus">CHECKING CONTAINMENT TELEMETRY</div>
+  <div class="loader-meta">
+   <span>SIGNAL NOISE SYNCHRONIZING</span>
+   <span class="loader-percent" id="loaderPercent">0%</span>
+  </div>
+  <div class="loader-track">
+   <div class="loader-bar" id="loaderBar"></div>
+   <div class="loader-glitch-line"></div>
+  </div>
+  <div class="loader-audio-row">
+   <button type="button" class="loader-sound-btn" id="loaderSoundBtn">▶ START WITH AUDIO (AMBIENT + RELAY SFX)</button>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+<header>
+ <div class="logo">A<span>R</span>CA.</div>
+ <div class="header-right">
+  <button type="button" class="hdr-btn" id="audioToggleBtn" title="앰비언트 음악 및 효과음 켜기/끄기">SFX/BGM OFF</button>
+  <button type="button" class="hdr-btn" id="replayLoader" title="로딩 화면 다시 보기">RELOAD</button>
+  <div class="header-status"><i class="status-light"></i>SYSTEM ACTIVE</div>
+ </div>
+</header>
+
+<div class="hero">
+ <div class="hero-content">
+  <div class="hero-tag">PROJECT ARCA // CLASSIFIED FILE</div>
+  <h1>THE LAST<br><span>HUMAN.</span></h1>
+  <div class="hero-sub">
+   THE WORLD HAS FALLEN.<br>
+   BUT HUMANITY IS NOT YET OVER.
+  </div>
+  <div class="hero-warning">
+   <span class="warning-icon">●</span>
+   WARNING : OUTBREAK DETECTED
+  </div>
+ </div>
+</div>
+
+<nav>
+ <a href="#prologue">PROLOGUE</a>
+ <a href="#world">WORLD</a>
+ <a href="#characters">SUBJECTS</a>
+</nav>
+
+<section class="prologue" id="prologue">
+ <div class="section-label">01 / PROLOGUE</div>
+ <div class="section-title">인류의 마지막 날.</div>
+ <div class="section-desc">THE BEGINNING OF THE END</div>
+
+ <div class="prologue-text">
+  <p>인류의 종말은 어느 날 갑자기 찾아온 것이 아니었다. 이미 오래전부터 누군가는 다가올 미래를 예견하고 있었다.</p>
+  <p>세계 곳곳에서 원인을 알 수 없는 이상 현상이 관측되었고, 기존의 의학과 과학으로 설명할 수 없는 변이 사례들이 보고되기 시작했다.</p>
+  <p>그리고 그 모든 재앙을 예측한 비밀 연구소, <span class="red">아르카(ARCA).</span></p>
+  <p>아르카는 인류를 구원할 새로운 인간을 만들어 내기 위해 어린아이들을 대상으로 초능력 발현과 신체 강화 실험을 진행했다. 그들은 아이들에게 이름 대신 번호를 부여했고, <span class="white">인간이 아닌 하나의 연구 성과</span>로 취급했다.</p>
+
+  <div class="quote">
+   "인류를 구원할 새로운 인류를 만든다."
+   <small>— ARCA / PROJECT HUMAN REBIRTH</small>
+  </div>
+
+  <p>수많은 실험체 가운데 특별한 능력을 발현한 다섯 명. 강이준, 서도하, 윤세준, 백시온, 그리고 <span class="red">{{user}}</span>. 서로 다른 능력을 지닌 이들은 특수 실험체로 분류되어 하나의 생활 구역에서 함께 지내게 되었다.</p>
+  <p>그러나 연구소의 계획이 완성되기도 전에 정체불명의 감염병이 전 세계에 확산되었다. 감염자들은 이성을 잃고 사람을 공격하는 괴물로 변했고, 도시는 순식간에 무너져 내렸다.</p>
+  <p>감염 사태 발생 후 3개월. <span class="red">마침내 아르카 내부에서도 감염이 발생한다.</span> 비상 경보가 울리고 연구소 전체가 혼란에 빠진 그날, 다섯 명은 평생 갇혀 있던 실험실을 벗어나기로 결심한다.</p>
+  <p>처음으로 마주한 바깥세상. 그곳에는 더 이상 평범한 인간의 일상도, 안전한 거리도, 돌아갈 집도 존재하지 않았다.</p>
+  <p>폐허가 된 도시를 배회하는 감염자들. 인간의 형상을 잃어버린 돌연변이 괴물들. 그리고 살아남기 위해 서로를 경계하는 소수의 생존자들.</p>
+  <p>인간 사회에 대한 상식도, 바깥세상에서 살아남는 방법도 모르는 다섯 명. 그들에게 주어진 것은 각자의 능력과 서로를 향한 유대뿐이었다.</p>
+  <p>이제 그들은 연구소가 만들어 놓은 실험체라는 이름을 벗고, <span class="red">멸망한 세상에서 자신들만의 생존</span>을 시작해야 한다.</p>
+ </div>
+
+ <div class="divider"></div>
+ <div class="section-label">TIMELINE / COLLAPSE</div>
+ <div class="timeline">
+  <div class="event">
+   <div class="event-time">BEFORE THE OUTBREAK</div>
+   <h3>PROJECT ARCA</h3>
+   <p>인류 멸망을 예견한 아르카 연구소. 초능력 실험체 육성 프로젝트가 진행된다.</p>
+  </div>
+  <div class="event">
+   <div class="event-time">DAY 001</div>
+   <h3>THE OUTBREAK</h3>
+   <p>정체불명의 감염병이 전 세계로 확산. 인류 사회가 붕괴하기 시작한다.</p>
+  </div>
+  <div class="event">
+   <div class="event-time">MONTH 03</div>
+   <h3>THE FALL OF ARCA</h3>
+   <p>연구소 내부 감염 발생. 통제 시스템이 무너지고 다섯 실험체가 탈출한다.</p>
+  </div>
+  <div class="event">
+   <div class="event-time">PRESENT</div>
+   <h3>THE NEW WORLD</h3>
+   <p>폐허가 된 지상. 다섯 명의 실험체가 처음으로 자신들만의 생존을 시작한다.</p>
+  </div>
+ </div>
+</section>
+
+<section class="world" id="world">
+ <div class="section-label">02 / WORLD INFORMATION</div>
+ <div class="section-title">무너진 세계.</div>
+ <div class="section-desc">A WORLD WITHOUT ORDER</div>
+
+ <div class="prologue-text">
+  감염 사태가 발생한 지 3개월이 지났다. 정부와 군사 조직은 대부분 기능을 상실했으며, 통신과 전력 공급도 불안정한 상태다. 일부 지역에는 생존자들의 임시 거점이 남아 있지만 외부와의 교류는 극히 제한적이다.
+ </div>
+
+ <div class="info-grid">
+  <div class="info-card">
+   <div class="info-num">01 / INFECTED</div>
+   <h3>감염자</h3>
+   <p>이성을 잃고 본능에 따라 움직이는 인간. 생존자를 발견하면 공격한다.</p>
+  </div>
+  <div class="info-card">
+   <div class="info-num">02 / MUTANT</div>
+   <h3>돌연변이</h3>
+   <p>감염 과정에서 비정상적인 변이를 일으킨 존재. 일반 감염자와 다른 특성을 지닌다.</p>
+  </div>
+  <div class="info-card">
+   <div class="info-num">03 / SURVIVOR</div>
+   <h3>생존자</h3>
+   <p>폐허 속에서 살아남은 인간들. 협력하는 자도, 타인을 경계하는 자도 존재한다.</p>
+  </div>
+  <div class="info-card">
+   <div class="info-num">04 / ARCA</div>
+   <h3>아르카 연구소</h3>
+   <p>초능력 실험과 인체 개조를 진행했던 비밀 연구기관. 아직 밝혀지지 않은 비밀이 남아 있다.</p>
+  </div>
+ </div>
+</section>
+
+<section class="characters" id="characters">
+ <div class="section-label">03 / SPECIAL SUBJECTS</div>
+ <div class="section-title">특수 실험체.</div>
+ <div class="section-desc">
+  FIVE SUBJECTS. FIVE DIFFERENT ABILITIES.<br>
+  각 실험체의 프로필 및 통제 기록을 확인하십시오.
+ </div>
+
+ <div class="character-list">
+
+  <!-- SUBJECT 001: 강이준 -->
+  <div class="character">
+   <div class="character-gallery">
+    <div class="photo">
+     <img src="https://i.ibb.co/DgfqQqDS/IMG-7601.jpg" alt="강이준 1" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>001 / PROFILE 01</span>
+    </div>
+    <div class="photo">
+     <img src="https://i.ibb.co/XxcqNMQP/IMG-7609.png" alt="강이준 2" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>001 / PROFILE 02</span>
+    </div>
+   </div>
+   <div class="char-content">
+    <div class="char-heading">
+     <div class="char-name"><h3>강이준</h3><span>TELEKINESIS / PRACTICAL LEADER</span></div>
+     <div class="char-code">CODE 001 · 187CM</div>
+    </div>
+    <div class="char-summary">네 명의 실질적인 리더. 바깥세상의 상식에는 무지하지만 위기 상황에서 냉철한 판단력과 압도적인 염동력을 발휘한다.</div>
+    <div class="char-tags">
+     <span class="char-tag">187CM · 탄탄한 체격</span>
+     <span class="char-tag">흑발 · 짙은 적안</span>
+     <span class="char-tag">보호 강박 · 냉소적</span>
+     <span class="char-tag">두통·체력 저하 리스크</span>
+    </div>
+    <div class="ability">ABILITY : 염동력 (TELEKINESIS)</div>
+    <div class="detail" id="c1">
+     <h4>APPEARANCE</h4>
+     <p>187cm의 큰 키와 탄탄한 체격. 짧고 헝클어진 흑발, 짙은 적안, 날카로운 눈매와 뚜렷한 턱선이 특징이다. 창백한 피부와 무표정한 얼굴에서 차가운 분위기가 감돌며, 검은 실험복 위에 낡은 전투용 재킷을 걸치고 있다.</p>
+     <h4>PERSONALITY</h4>
+     <p>무뚝뚝하고 냉소적이며 책임감이 강하다. 타인의 간섭을 싫어하고 감정 표현에 서툴다. 늘 침착하게 상황을 판단하지만 동료가 위험해지면 이성을 잃을 정도로 예민해지며, 자신이 모두를 지켜야 한다는 강박에 시달린다.</p>
+     <h4>ABILITY / TELEKINESIS</h4>
+     <p>정신력으로 물체를 자유롭게 움직이고 압축하거나 공중에 띄운다. 강력한 힘으로 괴물의 움직임을 제압하고 날아오는 공격을 막아낼 수 있다. 능력을 오래 사용할수록 극심한 두통과 체력 저하를 겪는다.</p>
+     <h4>RESEARCH NOTE &amp; BONDS</h4>
+     <p>네 명의 실질적인 리더. 바깥세상의 상식에는 무지하지만 전술·위기 대응은 가장 안정적이다. 부상이나 과부하를 숨기려 하므로 동선과 호흡을 함께 체크해야 한다.</p>
+    </div>
+    <button type="button" class="more" onclick="toggleDetail('c1',this)">VIEW EXPERIMENT DATA +</button>
+   </div>
+  </div>
+
+  <!-- SUBJECT 002: 서도하 -->
+  <div class="character">
+   <div class="character-gallery">
+    <div class="photo">
+     <img src="https://i.ibb.co/XfRtH3Xr/IMG-7578.png" alt="서도하 1" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>002 / PROFILE 01</span>
+    </div>
+    <div class="photo">
+     <img src="https://i.ibb.co/6c28bPFB/IMG-7606.png" alt="서도하 2" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>002 / PROFILE 02</span>
+    </div>
+   </div>
+   <div class="char-content">
+    <div class="char-heading">
+     <div class="char-name"><h3>서도하</h3><span>REGENERATION / IMMUNITY</span></div>
+     <div class="char-code">22세 · CODE 002 · 181CM</div>
+    </div>
+    <div class="char-summary">뛰어난 재생 능력과 감염·독성 저항성을 지닌 분위기 메이커. 인간 사회의 관습을 엉뚱하게 이해해도 위기에서 농담을 멈추지 않는다.</div>
+    <div class="char-tags">
+     <span class="char-tag">22세 · 181CM</span>
+     <span class="char-tag">은백색 · 호박색 눈동자</span>
+     <span class="char-tag">동료 집착 · 사교적</span>
+     <span class="char-tag">고에너지 소모</span>
+    </div>
+    <div class="ability">ABILITY : 초고속 재생 (REGENERATION)</div>
+    <div class="detail" id="c2">
+     <h4>APPEARANCE</h4>
+     <p>22세, 181cm의 늘씬하고 탄탄한 체격. 풍성한 은백색 머리카락과 선명한 호박색 눈동자, 길게 뻗은 눈매가 인상적이다. 갸름한 얼굴과 장난스럽게 올라가는 입꼬리를 지녔으며 흰색 실험복을 착용한다.</p>
+     <h4>PERSONALITY</h4>
+     <p>능글맞고 장난기가 많으며 호기심이 넘친다. 분위기를 가볍게 만드는 재주가 있지만 속마음을 쉽게 드러내지 않는다. 혼자 남겨지는 것을 극도로 싫어하고 동료들에게 유독 집착하며, 처음 보는 물건이나 사람에게도 거리낌 없이 다가간다.</p>
+     <h4>ABILITY / REGENERATION</h4>
+     <p>손상된 신체 조직을 빠르게 회복하고 대부분의 독성 물질과 일반 감염에 높은 저항력을 보인다. 다만 심각한 부상을 회복하거나 능력을 연속으로 사용하면 막대한 에너지를 소모한다.</p>
+     <h4>RESEARCH NOTE &amp; BONDS</h4>
+     <p>네 명 중 가장 사교적이고 적응력이 좋다. 인간 사회의 관습을 엉뚱하게 해석하는 경우가 많고, 재생 직후 극심한 허기·탈진 상태가 오기 쉽다.</p>
+    </div>
+    <button type="button" class="more" onclick="toggleDetail('c2',this)">VIEW EXPERIMENT DATA +</button>
+   </div>
+  </div>
+
+  <!-- SUBJECT 003: 윤세준 -->
+  <div class="character">
+   <div class="character-gallery">
+    <div class="photo">
+     <img src="https://i.ibb.co/xcCrDtN/IMG-7603.png" alt="윤세준 1" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>003 / PROFILE 01</span>
+    </div>
+    <div class="photo">
+     <img src="https://i.ibb.co/mCbHnZJD/IMG-7607.png" alt="윤세준 2" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>003 / PROFILE 02</span>
+    </div>
+   </div>
+   <div class="char-content">
+    <div class="char-heading">
+     <div class="char-name"><h3>윤세준</h3><span>MENTAL LINK / DETECTION</span></div>
+     <div class="char-code">21세 · CODE 003 · 180CM</div>
+    </div>
+    <div class="char-summary">네 명 중 가장 뛰어난 감지 능력을 지닌 정찰·분석 담당. 타인의 감정에는 민감하지만 정작 자신의 감정은 이해하지 못한다.</div>
+    <div class="char-tags">
+     <span class="char-tag">21세 · 180CM</span>
+     <span class="char-tag">짙은 남색 · 청회색 눈동자</span>
+     <span class="char-tag">관찰력 · 과묵함</span>
+     <span class="char-tag">감정 혼란 주의</span>
+    </div>
+    <div class="ability">ABILITY : 정신 감응 (MENTAL LINK)</div>
+    <div class="detail" id="c3">
+     <h4>APPEARANCE</h4>
+     <p>21세, 180cm의 가늘고 균형 잡힌 체격. 어깨를 살짝 덮는 짙은 남색 머리카락과 맑은 청회색 눈동자, 길고 섬세한 눈매와 곧은 콧대, 창백한 피부가 신비로운 분위기를 자아낸다. 소매가 긴 검은색 실험복을 입는다.</p>
+     <h4>PERSONALITY</h4>
+     <p>조용하고 차분하며 관찰력이 뛰어나다. 감정 표현이 서툴고 불필요한 대화를 싫어한다. 타인의 감정에는 민감하지만 자기 감정은 이해하지 못하며, 무심해 보여도 동료들을 세심하게 챙기고 가끔 엉뚱한 말을 진지하게 꺼낸다.</p>
+     <h4>ABILITY / MENTAL LINK</h4>
+     <p>주변 생명체의 감정과 생각의 파편을 감지한다. 일정 범위 내에서 동료들과 정신적으로 대화하거나 위험한 존재의 접근을 포착할 수 있으나, 과도하게 사용하면 타인과 자신의 감정이 뒤섞여 혼란을 겪는다.</p>
+     <h4>RESEARCH NOTE &amp; BONDS</h4>
+     <p>생존에 필요한 정보를 가장 빠르게 수집·분석한다. 타인의 속마음을 알아도 함부로 말하지 않으며, 소음이 큰 구역에서는 감응 차단 휴식이 필요하다.</p>
+    </div>
+    <button type="button" class="more" onclick="toggleDetail('c3',this)">VIEW EXPERIMENT DATA +</button>
+   </div>
+  </div>
+
+  <!-- SUBJECT 004: 백시온 -->
+  <div class="character">
+   <div class="character-gallery">
+    <div class="photo">
+     <img src="https://i.ibb.co/GQXsrfSH/7-F9-E112-A-2610-4951-BAD7-7739526-A6-F32.jpg" alt="백시온 1" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>004 / PROFILE 01</span>
+    </div>
+    <div class="photo">
+     <img src="https://i.ibb.co/nsPvMC2R/IMG-7608.png" alt="백시온 2" referrerpolicy="no-referrer" loading="eager">
+     <div class="glitch-layer glitch-red"></div>
+     <div class="glitch-layer glitch-cyan"></div>
+     <div class="photo-shade"></div>
+     <span>004 / PROFILE 02</span>
+    </div>
+   </div>
+   <div class="char-content">
+    <div class="char-heading">
+     <div class="char-name"><h3>백시온</h3><span>ELECTRICITY / COMBAT</span></div>
+     <div class="char-code">20세 · CODE 004 · 178CM</div>
+    </div>
+    <div class="char-summary">네 명 중 근접 전투 능력이 가장 뛰어난 전격 조작 실험체. 솔직하고 승부욕이 강하며, 처음 맛본 딸기우유에 푹 빠져 있다.</div>
+    <div class="char-tags">
+     <span class="char-tag">20세 · 178CM</span>
+     <span class="char-tag">오드아이 (파랑/갈색)</span>
+     <span class="char-tag">근접 특화 · 승부욕</span>
+     <span class="char-tag">딸기우유 최우선</span>
+    </div>
+    <div class="ability">ABILITY : 전격 조작 (ELECTRICITY)</div>
+    <div class="detail" id="c4">
+     <h4>APPEARANCE</h4>
+     <p>20세, 178cm의 탄탄하고 활동적인 체격. 부스스한 짙은 초콜릿색 머리카락과 오드아이(오른쪽 선명한 파란색, 왼쪽 짙은 갈색)가 특징이다. 둥근 눈매와 부드러운 턱선 탓에 어려 보이며, 검은 실험복에 낡은 회색 재킷을 걸치고 있다.</p>
+     <h4>PERSONALITY</h4>
+     <p>솔직하고 단순하며 호기심이 많다. 감정을 숨기는 데 서툴고 마음에 들지 않는 것은 대놓고 싫어한다. 세상에 모르는 것이 많아 질문을 자주 던지고, 형들에게 인정받고 싶어 하는 은근한 승부욕과 순수함을 지녔다.</p>
+     <h4>ABILITY / ELECTRICITY</h4>
+     <p>체내에 전기를 축적·방출하며 전류를 제어한다. 전격 공격과 전자기기 교란이 가능하고 순간적으로 반응 속도와 근력을 끌어올릴 수 있다. 감정이 격해지면 능력이 폭주해 주변 전자기기를 망가뜨린다.</p>
+     <h4>SPECIAL NOTE &amp; BONDS</h4>
+     <p>보급품을 탐색할 때 가장 먼저 딸기우유부터 찾는다. 근접 교전 후 방전 여파로 손끝 미세 떨림이 나타날 수 있으므로 진정 유도가 중요하다.</p>
+    </div>
+    <button type="button" class="more" onclick="toggleDetail('c4',this)">VIEW EXPERIMENT DATA +</button>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+<section class="ending">
+ <div class="ending-tag">ARCA RESEARCH INSTITUTE / FINAL RECORD</div>
+ <div class="ending-logo">ARCA.</div>
+ <h2>세상은 이미 끝났다.<br>하지만 그들의 이야기는 이제 시작이다.</h2>
+ <p>
+  다섯 명의 실험체.<br>
+  무너진 인류의 세계.<br>
+  그리고 아직 밝혀지지 않은 진실.
+ </p>
+ <div class="ending-line"></div>
+ <div class="ending-tag">SURVIVE TOGETHER. OR FALL APART.</div>
+</section>
+
+<footer>ARCA RESEARCH INSTITUTE © CLASSIFIED PROJECT</footer>
+</div>
+
+<button type="button" class="top-button" id="topButton" aria-label="맨 위로">↑</button>
+
+<script>
+/* =====================================================================
+   WEB AUDIO API SYNTHESIZER (Redesigned Dark Ambient Pad + Relay SFX)
+   ===================================================================== */
+const ArcaAudio = (() => {
+ let ctx = null;
+ let masterGain = null;
+ let bgmGain = null;
+ let sfxGain = null;
+ let padOsc1 = null;
+ let padOsc2 = null;
+ let padOsc3 = null;
+ let padFilter = null;
+ let lfoOsc = null;
+ let lfoGain = null;
+ let chordTimer = null;
+ let noiseBuffer = null;
+ let enabled = false;
+ let bgmRunning = false;
+ let chordIdx = 0;
+
+ // D minor melancholic progression (root, minor3rd, 5th, upper harmonic)
+ const chords = [
+  [73.42, 146.83, 220.00, 261.63], // Dm
+  [58.27, 116.54, 174.61, 220.00], // Bb
+  [65.41, 130.81, 196.00, 246.94], // C/G feel
+  [55.00, 110.00, 164.81, 220.00]  // A7sus
+ ];
+
+ function ensureContext(){
+  try{
+   if(!ctx){
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return false;
+    ctx = new AudioCtx();
+
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0.0;
+    masterGain.connect(ctx.destination);
+
+    bgmGain = ctx.createGain();
+    bgmGain.gain.value = 0.34;
+    bgmGain.connect(masterGain);
+
+    sfxGain = ctx.createGain();
+    sfxGain.gain.value = 0.72;
+    sfxGain.connect(masterGain);
+
+    const sr = ctx.sampleRate;
+    noiseBuffer = ctx.createBuffer(1, sr * 1.2, sr);
+    const ch = noiseBuffer.getChannelData(0);
+    for(let i = 0; i < ch.length; i++){
+     // Slightly warm pink-ish noise
+     ch[i] = (Math.random() * 2 - 1) * (1 - (i / ch.length) * 0.35);
+    }
+   }
+   if(ctx.state === 'suspended'){
+    ctx.resume().catch(()=>{});
+   }
+   return true;
+  }catch(e){
+   console.warn('Web Audio init skipped:', e);
+   return false;
+  }
+ }
+
+ function triggerPadChord(freqs){
+  if(!ctx || !bgmGain) return;
+  const t = ctx.currentTime;
+  const dur = 6.2;
+
+  freqs.forEach((f, idx) => {
+   const osc = ctx.createOscillator();
+   const filter = ctx.createBiquadFilter();
+   const g = ctx.createGain();
+
+   osc.type = idx === 0 ? 'sine' : 'triangle';
+   osc.frequency.setValueAtTime(f, t);
+   osc.detune.setValueAtTime((idx - 1.5) * 5, t);
+
+   filter.type = 'lowpass';
+   filter.frequency.setValueAtTime(idx === 0 ? 180 : 620, t);
+   filter.frequency.exponentialRampToValueAtTime(210, t + dur);
+
+   const peak = idx === 0 ? 0.16 : 0.055;
+   g.gain.setValueAtTime(0.0001, t);
+   g.gain.linearRampToValueAtTime(peak, t + 1.4);
+   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+   osc.connect(filter);
+   filter.connect(g);
+   g.connect(bgmGain);
+
+   osc.start(t);
+   osc.stop(t + dur + 0.15);
+  });
+ }
+
+ function startBGM(){
+  if(bgmRunning || !ensureContext()) return;
+  try{
+   const t = ctx.currentTime;
+   padFilter = ctx.createBiquadFilter();
+   padFilter.type = 'lowpass';
+   padFilter.frequency.setValueAtTime(140, t);
+   padFilter.Q.value = 1.8;
+   padFilter.connect(bgmGain);
+
+   // Slow breathing LFO on sub drone
+   lfoOsc = ctx.createOscillator();
+   lfoOsc.type = 'sine';
+   lfoOsc.frequency.setValueAtTime(0.11, t);
+   lfoGain = ctx.createGain();
+   lfoGain.gain.value = 48;
+   lfoOsc.connect(lfoGain);
+   lfoGain.connect(padFilter.frequency);
+   lfoOsc.start(t);
+
+   padOsc1 = ctx.createOscillator();
+   padOsc1.type = 'sine';
+   padOsc1.frequency.setValueAtTime(36.71, t); // D1 sub
+   const gSub = ctx.createGain();
+   gSub.gain.value = 0.24;
+   padOsc1.connect(gSub);
+   gSub.connect(padFilter);
+   padOsc1.start(t);
+
+   padOsc2 = ctx.createOscillator();
+   padOsc2.type = 'sawtooth';
+   padOsc2.frequency.setValueAtTime(73.42, t);
+   const gSaw = ctx.createGain();
+   gSaw.gain.value = 0.06;
+   padOsc2.connect(gSaw);
+   gSaw.connect(padFilter);
+   padOsc2.start(t);
+
+   padOsc3 = ctx.createOscillator();
+   padOsc3.type = 'sine';
+   padOsc3.frequency.setValueAtTime(110.0, t);
+   const gFifth = ctx.createGain();
+   gFifth.gain.value = 0.05;
+   padOsc3.connect(gFifth);
+   gFifth.connect(padFilter);
+   padOsc3.start(t);
+
+   triggerPadChord(chords[0]);
+   chordIdx = 1;
+   chordTimer = setInterval(() => {
+    if(!enabled || !ctx || ctx.state !== 'running') return;
+    triggerPadChord(chords[chordIdx % chords.length]);
+    chordIdx++;
+   }, 5400);
+
+   bgmRunning = true;
+  }catch(e){
+   console.warn('BGM start error:', e);
+  }
+ }
+
+ function updateUI(){
+  const hdrBtn = document.getElementById('audioToggleBtn');
+  const ldrBtn = document.getElementById('loaderSoundBtn');
+  if(hdrBtn){
+   hdrBtn.textContent = enabled ? 'SFX/BGM ON' : 'SFX/BGM OFF';
+   hdrBtn.classList.toggle('audio-on', enabled);
+  }
+  if(ldrBtn){
+   ldrBtn.textContent = enabled ? '● AUDIO ACTIVE (AMBIENT + RELAY SFX)' : '▶ START WITH AUDIO (AMBIENT + RELAY SFX)';
+   ldrBtn.classList.toggle('active', enabled);
+  }
+ }
+
+ function setEnabled(state){
+  if(state){
+   if(!ensureContext()) return;
+   enabled = true;
+   startBGM();
+   if(masterGain && ctx){
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.001), now);
+    masterGain.gain.linearRampToValueAtTime(0.68, now + 0.4);
+   }
+  }else{
+   enabled = false;
+   if(masterGain && ctx){
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+    masterGain.gain.linearRampToValueAtTime(0.0, now + 0.25);
+   }
+  }
+  updateUI();
+ }
+
+ function playStaticBurst(duration = 0.18, volume = 0.11, centerFreq = 1900){
+  if(!enabled || !ctx || !noiseBuffer) return;
+  try{
+   const t = ctx.currentTime;
+   const src = ctx.createBufferSource();
+   src.buffer = noiseBuffer;
+
+   const filter = ctx.createBiquadFilter();
+   filter.type = 'bandpass';
+   filter.frequency.setValueAtTime(centerFreq, t);
+   filter.Q.value = 2.6;
+
+   const g = ctx.createGain();
+   g.gain.setValueAtTime(0.0001, t);
+   g.gain.linearRampToValueAtTime(volume, t + 0.015);
+   g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+   src.connect(filter);
+   filter.connect(g);
+   g.connect(sfxGain);
+
+   src.start(t, Math.random() * 0.4, duration);
+  }catch(e){}
+ }
+
+ function playBeep(freq = 520, duration = 0.09, volume = 0.11, type = 'sine'){
+  if(!enabled || !ctx) return;
+  try{
+   const t = ctx.currentTime;
+   const osc = ctx.createOscillator();
+   const g = ctx.createGain();
+   osc.type = type;
+   osc.frequency.setValueAtTime(freq, t);
+
+   g.gain.setValueAtTime(0.0001, t);
+   g.gain.linearRampToValueAtTime(volume, t + 0.008);
+   g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+   osc.connect(g);
+   g.connect(sfxGain);
+
+   osc.start(t);
+   osc.stop(t + duration + 0.02);
+  }catch(e){}
+ }
+
+ function playAccessGranted(){
+  if(!enabled || !ctx) return;
+  playBeep(293.66, 0.24, 0.12, 'sine');
+  setTimeout(() => playBeep(440.0, 0.32, 0.12, 'triangle'), 110);
+  setTimeout(() => playBeep(587.33, 0.55, 0.11, 'sine'), 220);
+ }
+
+ function playClick(){
+  if(!enabled || !ctx) return;
+  // Mechanical relay click + subtle transient
+  playStaticBurst(0.032, 0.14, 3100);
+  playBeep(420, 0.035, 0.07, 'triangle');
+ }
+
+ function playHoverTick(){
+  if(!enabled || !ctx) return;
+  playBeep(1480, 0.018, 0.025, 'sine');
+ }
+
+ function playDrawerToggle(isOpen){
+  if(!enabled || !ctx) return;
+  playStaticBurst(0.055, 0.08, 2200);
+  if(isOpen){
+   playBeep(390, 0.07, 0.09, 'triangle');
+   setTimeout(() => playBeep(560, 0.11, 0.08, 'sine'), 55);
+  }else{
+   playBeep(520, 0.07, 0.08, 'triangle');
+   setTimeout(() => playBeep(310, 0.11, 0.08, 'sine'), 55);
+  }
+ }
+
+ function playGlitchCrackle(){
+  if(!enabled || !ctx) return;
+  playStaticBurst(0.14, 0.055, 2600 + Math.random() * 900);
+ }
+
+ return {
+  isEnabled: () => enabled,
+  enable: () => setEnabled(true),
+  toggle: () => setEnabled(!enabled),
+  playStaticBurst,
+  playBeep,
+  playAccessGranted,
+  playClick,
+  playHoverTick,
+  playDrawerToggle,
+  playGlitchCrackle
+ };
+})();
+
+/* =====================================================================
+   INTRO LOADING BAR
+   ===================================================================== */
+let activeLoaderTimer = null;
+let glitchStarted = false;
+
+function runLoader(isReplay){
+ try{
+  const overlay = document.getElementById('transition');
+  const bar = document.getElementById('loaderBar');
+  const percentEl = document.getElementById('loaderPercent');
+  const statusEl = document.getElementById('loaderStatus');
+  if(!overlay || !bar || !percentEl) return;
+
+  if(activeLoaderTimer){
+   clearInterval(activeLoaderTimer);
+   activeLoaderTimer = null;
+  }
+
+  const stages = [
+   {at:0,  text:'CHECKING CONTAINMENT TELEMETRY', freq:293.66},
+   {at:25, text:'LOADING SUBJECT 001–004 PROFILES', freq:349.23},
+   {at:55, text:'FILTERING OUTBREAK STATIC', freq:440.00},
+   {at:82, text:'FINALIZING ARCHIVE ACCESS', freq:587.33}
+  ];
+  let lastStageIdx = -1;
+
+  let current = 0;
+  let pageLoaded = isReplay ? false : (document.readyState === 'complete');
+
+  overlay.classList.remove('done');
+  document.body.classList.add('is-loading');
+  bar.style.width = '0%';
+  percentEl.textContent = '0%';
+  if(statusEl) statusEl.textContent = stages[0].text;
+
+  ArcaAudio.playStaticBurst(0.24, 0.09, 1750);
+
+  function setProgress(val){
+   current = Math.max(current, Math.min(100, val));
+   const rounded = Math.floor(current);
+   bar.style.width = current + '%';
+   percentEl.textContent = rounded + '%';
+
+   for(let i = stages.length - 1; i >= 0; i--){
+    if(rounded >= stages[i].at){
+     if(i !== lastStageIdx){
+      lastStageIdx = i;
+      if(statusEl) statusEl.textContent = stages[i].text;
+      if(i > 0){
+       ArcaAudio.playBeep(stages[i].freq, 0.075, 0.07, 'triangle');
+       ArcaAudio.playStaticBurst(0.09, 0.04, 2400);
+      }
+     }
+     break;
+    }
+   }
+  }
+
+  activeLoaderTimer = setInterval(() => {
+   if(pageLoaded){
+    setProgress(current + (100 - current) * 0.28 + 5);
+    if(current >= 99.5){
+     setProgress(100);
+     clearInterval(activeLoaderTimer);
+     activeLoaderTimer = null;
+     if(statusEl) statusEl.textContent = 'ACCESS GRANTED';
+     ArcaAudio.playAccessGranted();
+     setTimeout(() => {
+      overlay.classList.add('done');
+      document.body.classList.remove('is-loading');
+      startGlitchLoops();
+     }, 320);
+    }
+   }else{
+    const step = current < 50 ? 6 : current < 82 ? 3 : 0.9;
+    setProgress(Math.min(90, current + step + Math.random() * 1.8));
+   }
+  }, 85);
+
+  if(isReplay){
+   setTimeout(() => { pageLoaded = true; }, 1450);
+  }else if(document.readyState === 'complete'){
+   setTimeout(() => { pageLoaded = true; }, 500);
+  }else{
+   window.addEventListener('load', () => setTimeout(() => { pageLoaded = true; }, 500), {once:true});
+   setTimeout(() => { pageLoaded = true; }, 3200);
+  }
+ }catch(err){
+  console.error('Loader error:', err);
+  const overlay = document.getElementById('transition');
+  if(overlay) overlay.classList.add('done');
+  document.body.classList.remove('is-loading');
+  startGlitchLoops();
+ }
+}
+
+/* =====================================================================
+   PROFILE PHOTO GLITCH RANDOMIZER
+   ===================================================================== */
+const photos = document.querySelectorAll('.character-gallery .photo');
+photos.forEach(photo => {
+ const img = photo.querySelector('img');
+ const layers = photo.querySelectorAll('.glitch-layer');
+ if(img){
+  const imageURL = img.getAttribute('src');
+  layers.forEach(layer => layer.style.setProperty('--photo', `url("${imageURL}")`));
+ }
+});
+
+function startGlitchLoops(){
+ if(glitchStarted) return;
+ glitchStarted = true;
+ photos.forEach(photo => {
+  function glitch(){
+   photo.classList.add('glitching');
+   ArcaAudio.playGlitchCrackle();
+   setTimeout(() => photo.classList.remove('glitching'), 400);
+   setTimeout(glitch, 5000 + Math.random() * 7000);
+  }
+  setTimeout(glitch, 2500 + Math.random() * 4000);
+ });
+}
+
+/* =====================================================================
+   EVENT LISTENERS
+   ===================================================================== */
+const loaderSoundBtn = document.getElementById('loaderSoundBtn');
+if(loaderSoundBtn){
+ loaderSoundBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  ArcaAudio.enable();
+  ArcaAudio.playClick();
+ });
+}
+
+const transitionOverlay = document.getElementById('transition');
+if(transitionOverlay){
+ transitionOverlay.addEventListener('click', () => {
+  if(!ArcaAudio.isEnabled()) ArcaAudio.enable();
+ });
+}
+
+const audioToggleBtn = document.getElementById('audioToggleBtn');
+if(audioToggleBtn){
+ audioToggleBtn.addEventListener('click', () => {
+  ArcaAudio.toggle();
+  if(ArcaAudio.isEnabled()) ArcaAudio.playClick();
+ });
+}
+
+const replayBtn = document.getElementById('replayLoader');
+if(replayBtn){
+ replayBtn.addEventListener('click', () => {
+  ArcaAudio.playClick();
+  runLoader(true);
+ });
+}
+
+function toggleDetail(id, button){
+ const detail = document.getElementById(id);
+ if(!detail) return;
+ const willOpen = !detail.classList.contains('show');
+ ArcaAudio.playDrawerToggle(willOpen);
+ detail.classList.toggle('show');
+ button.textContent = willOpen ? 'CLOSE EXPERIMENT DATA −' : 'VIEW EXPERIMENT DATA +';
+}
+
+const topButton = document.getElementById('topButton');
+window.addEventListener('scroll', () => {
+ if(window.scrollY > 450) topButton.classList.add('visible');
+ else topButton.classList.remove('visible');
+});
+topButton.addEventListener('click', () => {
+ ArcaAudio.playClick();
+ window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.querySelectorAll('nav a').forEach(link => {
+ link.addEventListener('mouseenter', () => ArcaAudio.playHoverTick());
+ link.addEventListener('click', event => {
+  ArcaAudio.playClick();
+  const target = document.querySelector(link.getAttribute('href'));
+  if(target){
+   event.preventDefault();
+   target.scrollIntoView({behavior:'smooth'});
+  }
+ });
+});
+
+runLoader(false);
+</script>
+</body>
+</html>
